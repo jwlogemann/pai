@@ -2,11 +2,7 @@ import numpy as np
 from pathlib import Path
 from PIL import Image, ImageOps
 
-DATA_DIR = Path("train") # path to training data
-CLASSES = ["mc", "ds"]   # cat types
-SIZE = 96 # crop to 96x96
 EXTS = {".jpg", ".jpeg", ".png"}
-OUTPUT_DIR = Path("output") #outputs resized images here, these are not used
 OUTPUT_CODES = {"mc": "mc", "ds": "ds"}
 
 
@@ -23,7 +19,7 @@ def load_and_resize_img(path, size):
     return np.asarray(img, dtype=np.uint8)[..., None]
 
 
-def save_example(path, cls, index, example_dir=OUTPUT_DIR, size=SIZE):
+def save_example(path, cls, index, example_dir, size):
     """Sla het plaatje op als size x size grayscale PNG in example/<mc|ds>/.
     Het nummer in de bestandsnaam is de rijindex in X."""
     out_dir = example_dir / OUTPUT_CODES[cls]
@@ -32,20 +28,14 @@ def save_example(path, cls, index, example_dir=OUTPUT_DIR, size=SIZE):
     img.save(out_dir / f"{index:03d}_{path.stem}.png")
 
 
-def build_dataset(data_dir=DATA_DIR, classes=CLASSES, size=SIZE):
+def build_dataset(data_dir, classes, size, output_dir):
     images, labels, paths = [], [], []
     for label, cls in enumerate(classes):
         for path in sorted((data_dir / cls).iterdir()):
             if path.suffix.lower() not in EXTS:
                 continue
-            save_example(path, cls, index=len(images))
+            save_example(path, cls, index=len(images), example_dir=output_dir, size=size)
             images.append(load_and_resize_img(path, size))
             labels.append(label)
             paths.append(str(path))
     return np.stack(images), np.array(labels, dtype=np.int64), np.array(paths)
-
-if __name__ == "__main__":
-    # load and process dataset
-    images, labels, paths = build_dataset()
-    np.savez("cats_96.npz", images=images, labels=labels, paths=paths)
-    print(images.shape, images.dtype, np.bincount(labels))
