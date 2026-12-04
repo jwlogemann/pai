@@ -1,0 +1,5 @@
+.venv
+.venv-win
+.idea
+__pycache__
+*.npz
