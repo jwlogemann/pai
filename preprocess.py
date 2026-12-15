@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 EXTS = {".jpg", ".jpeg", ".png"}
-OUTPUT_CODES = {"mc": "mc", "ds": "ds"}
+OUTPUT_CODES = {"cat": "cat", "dog": "dog"}
 
 
 def load_and_resize_img(path, size):
